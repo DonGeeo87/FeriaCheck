@@ -433,7 +433,7 @@ copies or substantial portions of the Software.
 1. 📚 **Documentación**: Revisa este README completo
 2. 🐛 **Issues**: Busca en los issues existentes de GitHub
 3. 💬 **Discusiones**: Usa la sección de Discussions de GitHub
-4. 📧 **Email**: [tu-email@ejemplo.com](mailto:tu-email@ejemplo.com)
+4. 📧 **Email**: [ginterdonatop@gmail.com](mailto:ginterdonatop@gmail.com)
 
 ### **Reportar Problemas**
 Al reportar un problema, incluye:
