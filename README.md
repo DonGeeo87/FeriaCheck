@@ -489,8 +489,8 @@ Al reportar un problema, incluye:
 
 ## 📊 **Estadísticas del Proyecto**
 
-- **📅 Fecha de Lanzamiento**: Enero 2024
-- **🔄 Última Actualización**: Enero 2024
+- **📅 Fecha de Lanzamiento**: Agosto 2025
+- **🔄 Última Actualización**: Agosto 2025
 - **📁 Archivos del Proyecto**: 15+
 - **🎨 Líneas de CSS**: 1000+
 - **⚙️ Líneas de JavaScript**: 800+
@@ -500,9 +500,9 @@ Al reportar un problema, incluye:
 
 ---
 
-**🎪 Desarrollado con ❤️ para la comunidad de ferias y eventos**
+**🎪 Desarrollado con ❤️ para la comunidad de ferias y eventos de Emprendedores**
 
-**FeriaCheck** - Transformando la planificación de eventos en una experiencia extraordinaria.
+**FeriaCheck** - Transformando la planificación de tus Ferias y Eventos en una experiencia extraordinaria.
 
 ---
 
