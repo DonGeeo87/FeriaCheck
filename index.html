@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Planificador de Feria o Evento</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="assets/favicon/favicon.png">
+    <link rel="shortcut icon" type="image/png" href="assets/favicon/favicon.png">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    
+    <!-- Estilos CSS -->
+    <link rel="stylesheet" href="css/main.css?v=2">
+    <link rel="stylesheet" href="css/components.css?v=2">
+    <link rel="stylesheet" href="css/responsive.css?v=2">
+</head>
+<body>
+    <!-- Simple sidebar toggle button -->
+    <button id="simpleSidebarToggle">
+        ☰
+    </button>
+    
+    <!-- Overlay for mobile sidebar -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="app-logo">
+                    <img src="assets/images/Logo_horizontal_FeriaCheck.png" alt="FeriaCheck Logo" class="logo-image">
+                </div>
+                <div class="header-controls">
+                    <button class="theme-toggle" id="themeToggle">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button class="tutorial-btn" onclick="showTutorial()" title="Ver Tutorial">
+                        <i class="fas fa-question-circle"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <ul class="nav-links">
+                <li class="nav-link active" data-category="all">
+                    <i class="fas fa-home"></i>
+                    <span>Todas las Categorías</span>
+                    <span class="pending-counter" id="all-pending-counter">0</span>
+                </li>
+                <li class="nav-link" data-category="papeleo">
+                    <i class="fas fa-file-contract"></i>
+                    <span>Papeleo & Permisos</span>
+                    <span class="pending-counter" id="papeleo-pending-counter">0</span>
+                </li>
+                <li class="nav-link" data-category="implementos">
+                    <i class="fas fa-toolbox"></i>
+                    <span>Implementos del Stand</span>
+                    <span class="pending-counter" id="implementos-pending-counter">0</span>
+                </li>
+                <li class="nav-link" data-category="ventas">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>Ventas & Pagos</span>
+                    <span class="pending-counter" id="ventas-pending-counter">0</span>
+                </li>
+                <li class="nav-link" data-category="marketing">
+                    <i class="fas fa-bullhorn"></i>
+                    <span>Marketing & Marca</span>
+                    <span class="pending-counter" id="marketing-pending-counter">0</span>
+                </li>
+                <li class="nav-link" data-category="logistica">
+                    <i class="fas fa-truck"></i>
+                    <span>Logística & Operación</span>
+                    <span class="pending-counter" id="logistica-pending-counter">0</span>
+                </li>
+                <li class="nav-link" data-category="post">
+                    <i class="fas fa-clipboard-check"></i>
+                    <span>Post-Evento</span>
+                    <span class="pending-counter" id="post-pending-counter">0</span>
+                </li>
+            </ul>
+            
+            <div class="templates-section">
+                <h3 class="section-title">
+                    <i class="fas fa-clone"></i>
+                    <span>Plantillas</span>
+                </h3>
+                <ul class="template-list" id="templateList">
+                    <!-- Templates will be added here dynamically -->
+                </ul>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="content-header">
+                <h1 class="category-title" id="currentCategoryTitle">Todas las Categorías</h1>
+                <div class="search-container">
+                    <input type="text" class="search-input" id="searchInput" placeholder="Buscar tareas...">
+                </div>
+            </div>
+            
+            <div class="filters">
+                <button class="filter-btn active" data-filter="all">Todas</button>
+                <button class="filter-btn" data-filter="pending">Pendientes</button>
+                <button class="filter-btn" data-filter="completed">Completadas</button>
+                <button class="filter-btn" data-filter="high">Alta Prioridad</button>
+                <button class="filter-btn" data-filter="medium">Media Prioridad</button>
+                <button class="filter-btn" data-filter="low">Baja Prioridad</button>
+            </div>
+            
+            <div class="progress-section">
+                <div class="progress-header">
+                    <span>Progreso General</span>
+                    <span id="progress-text">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill" style="width: 0%">0%</div>
+                </div>
+            </div>
+            
+            <div class="motivation-message" id="motivationMessage">
+                <i class="fas fa-trophy"></i> ¡Felicidades! Has completado todas las tareas. ¡Estás listo para tu evento!
+            </div>
+            
+            <div class="tasks-container">
+                <form class="add-task-form" id="addTaskForm">
+                    <input type="text" class="task-input" id="taskInput" placeholder="Nueva tarea..." required>
+                    <select class="priority-select" id="prioritySelect">
+                        <option value="low">Baja Prioridad</option>
+                        <option value="medium" selected>Media Prioridad</option>
+                        <option value="high">Alta Prioridad</option>
+                    </select>
+                    <button class="add-btn" type="submit">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </form>
+                
+                <ul class="task-list" id="taskList">
+                    <!-- Tasks will be added here dynamically -->
+                </ul>
+            </div>
+        </main>
+        
+        <!-- Floating Action Button -->
+        <button class="floating-btn" id="addTaskBtn">
+            <i class="fas fa-plus"></i>
+        </button>
+        
+        <!-- Controls -->
+        <div class="controls">
+            <button class="export-btn" onclick="exportToPDF()">
+                <i class="fas fa-file-pdf"></i>
+                Exportar PDF
+            </button>
+            <button class="whatsapp-btn" onclick="shareWhatsApp()">
+                <i class="fab fa-whatsapp"></i>
+                Compartir WhatsApp
+            </button>
+            <button class="tutorial-btn-bottom" onclick="showTutorial()" title="Ver Tutorial">
+                <i class="fas fa-question-circle"></i>
+                Tutorial
+            </button>
+            <button class="reset-btn" onclick="resetApp()">
+                <i class="fas fa-redo"></i>
+                Resetear
+            </button>
+            <button class="floating-btn" onclick="openTaskModal()">
+                <i class="fas fa-plus"></i>
+            </button>
+        </div>
+    </div>
+    
+    <!-- Modals -->
+    <div class="modal" id="taskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="taskModalTitle">Agregar Tarea</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="taskForm">
+                <input type="hidden" id="taskId">
+                <div class="form-group">
+                    <label class="form-label" for="taskTitle">Título de la Tarea</label>
+                    <input type="text" class="form-input" id="taskTitle" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="taskNote">Nota (Opcional)</label>
+                    <textarea class="form-textarea" id="taskNote" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="taskCategory">Categoría</label>
+                    <select class="form-select" id="taskCategory" required>
+                        <option value="papeleo">Papeleo & Permisos</option>
+                        <option value="implementos">Implementos del Stand</option>
+                        <option value="ventas">Ventas & Pagos</option>
+                        <option value="marketing">Marketing & Marca</option>
+                        <option value="logistica">Logística & Operación</option>
+                        <option value="post">Post-Evento</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="taskPriority">Prioridad</label>
+                    <select class="form-select" id="taskPriority" required>
+                        <option value="low">Baja</option>
+                        <option value="medium" selected>Media</option>
+                        <option value="high">Alta</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="taskDeadline">Fecha Límite (Opcional)</label>
+                    <input type="date" class="form-input" id="taskDeadline">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelTaskBtn">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Tarea</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Modal de Plantillas -->
+    <div class="modal" id="templateModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Gestionar Plantillas</h3>
+                <button class="close-modal" onclick="closeModal('templateModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="template-form">
+                    <input type="text" id="templateName" placeholder="Nombre de la plantilla" class="form-input">
+                    <textarea id="templateTasks" placeholder="Tareas (una por línea)" class="form-textarea"></textarea>
+                    <div class="form-actions">
+                        <button onclick="saveTemplate()" class="btn-primary">Guardar</button>
+                        <button onclick="closeModal('templateModal')" class="btn-secondary">Cancelar</button>
+                    </div>
+                </div>
+                <div class="templates-list">
+                    <h4>Plantillas Guardadas</h4>
+                    <div id="templatesList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Tutorial Rápido -->
+    <div class="modal" id="tutorialModal">
+        <div class="modal-content tutorial-modal">
+            <div class="modal-header">
+                <h3 class="modal-title">🚀 Tutorial Rápido - Planificador de Feria</h3>
+                <button class="close-modal" onclick="closeModal('tutorialModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="tutorial-steps">
+                    <div class="tutorial-step active" data-step="1">
+                        <h4>1️⃣ Comenzar con una Plantilla</h4>
+                        <p>En el sidebar izquierdo, ve a la sección "Plantillas" y haz clic en una plantilla existente para cargar tareas predefinidas.</p>
+                        <div class="tutorial-image">
+                            <i class="fas fa-clipboard-list fa-3x"></i>
+                        </div>
+                    </div>
+
+                    <div class="tutorial-step" data-step="2">
+                        <h4>2️⃣ Agregar Tareas Nuevas</h4>
+                        <p>Usa el campo "Nueva tarea..." en la parte inferior, selecciona la prioridad y haz clic en el botón verde "+" para agregar.</p>
+                        <div class="tutorial-image">
+                            <i class="fas fa-plus-circle fa-3x"></i>
+                        </div>
+                    </div>
+
+                    <div class="tutorial-step" data-step="3">
+                        <h4>3️⃣ Filtrar y Buscar</h4>
+                        <p>Usa los botones de filtro para ver tareas por prioridad o estado, y la barra de búsqueda para encontrar tareas específicas.</p>
+                        <div class="tutorial-image">
+                            <i class="fas fa-filter fa-3x"></i>
+                        </div>
+                    </div>
+
+                    <div class="tutorial-step" data-step="4">
+                        <h4>4️⃣ Exportar y Compartir</h4>
+                        <p>• <strong>Exportar PDF:</strong> Descarga tu lista de tareas en formato PDF<br>
+                        • <strong>WhatsApp:</strong> Comparte tu progreso con tu equipo<br>
+                        • <strong>Resetear:</strong> Comienza de cero o con una nueva plantilla</p>
+                        <div class="tutorial-image">
+                            <i class="fas fa-share-alt fa-3x"></i>
+                        </div>
+                    </div>
+
+                    <div class="tutorial-step" data-step="5">
+                        <h4>5️⃣ Gestionar Tareas</h4>
+                        <p>• Marca las casillas para completar tareas<br>
+                        • Usa el lápiz ✏️ para editar<br>
+                        • Usa la papelera 🗑️ para eliminar<br>
+                        • Cambia entre categorías en el sidebar</p>
+                        <div class="tutorial-image">
+                            <i class="fas fa-tasks fa-3x"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tutorial-navigation">
+                    <button class="tutorial-nav-btn" id="prevStep" onclick="previousTutorialStep()">
+                        <i class="fas fa-chevron-left"></i> Anterior
+                    </button>
+                    <div class="tutorial-dots">
+                        <span class="tutorial-dot active" data-step="1"></span>
+                        <span class="tutorial-dot" data-step="2"></span>
+                        <span class="tutorial-dot" data-step="3"></span>
+                        <span class="tutorial-dot" data-step="4"></span>
+                        <span class="tutorial-dot" data-step="5"></span>
+                    </div>
+                    <button class="tutorial-nav-btn" id="nextStep" onclick="nextTutorialStep()">
+                        Siguiente <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+
+                <div class="tutorial-actions">
+                    <button class="btn-secondary" onclick="hideTutorial()">Cerrar Tutorial</button>
+                    <button class="btn-primary" onclick="startWithTemplate()">¡Comenzar con Plantilla!</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts JavaScript -->
+    <script type="module" src="js/app.js?v=4"></script>
+    <script type="module" src="js/tutorial.js?v=3"></script>
+    <script type="module" src="js/templates.js?v=2"></script>
+</body>
+</html>
